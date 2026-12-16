@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/Sokenzane/REPO-BlackMarket/main/icon.png" alt="" width="128" align="right">
+
 # Black Market
 
 Somewhere on the map, in a dark corner far from the truck, someone is waiting. A hunched merchant in a patched, pointed hood, a sack on his back, two amber eyes in the dark where a face should be. A lantern swings from a crooked pole over his open trunk, full of things that "fell off a truck". He rubs his long fingers together when you come close.
@@ -91,6 +93,8 @@ It also lists his stock with the real shop price of each item.
 This mod was made with the help of generative AI. The code, the vendor's 3D model and textures (made with Blender scripts), the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
 
 ## Source and license
+
+Download on Thunderstore: https://thunderstore.io/c/repo/p/Sokenzane/BlackMarket/
 
 Source code: https://github.com/Sokenzane/REPO-BlackMarket
 
