@@ -1,0 +1,9 @@
+{
+  "name": "BlackMarket",
+  "version_number": "1.5.1",
+  "website_url": "https://github.com/Sokenzane/REPO-BlackMarket",
+  "description": "A shady hooded merchant hides in a dark corner of every level. Pay valuables into a team credit on his tray, then pick and buy items on the spot. Random prices, sometimes a surprise. Only the host needs it.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100"
+  ]
+}
