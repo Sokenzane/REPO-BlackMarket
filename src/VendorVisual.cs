@@ -439,12 +439,23 @@ namespace BlackMarket
             float biggest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             if (!any || biggest < 0.01f || biggest > 5f) { Object.Destroy(root); return null; }
 
-            // long items lie along the slot's X axis
-            if (lieFlat && size.z > size.x) inner.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            float scale = Mathf.Min(maxSize / biggest, 1.6f);
-            root.transform.localScale = Vector3.one * scale;
             Vector3 centre = (min + max) * 0.5f;
             Vector3 bottom = new Vector3(centre.x, min.y, centre.z);
+            if (lieFlat)
+            {
+                // on the lid the slot's up is the lid's normal: lay the item flat against it, whatever way the prefab
+                // stands. Longest side along the lid's width (X), thinnest side against the lid (Y).
+                var axes = new[] { Vector3.right, Vector3.up, Vector3.forward };
+                var len = new[] { size.x, size.y, size.z };
+                int lo = 0, th = 0;
+                for (int k = 1; k < 3; k++) { if (len[k] > len[lo]) lo = k; if (len[k] < len[th]) th = k; }
+                if (lo == th) th = (lo + 1) % 3;
+                Vector3 eLong = axes[lo], eThin = axes[th], eThird = Vector3.Cross(eLong, eThin);
+                inner.localRotation = Quaternion.Inverse(Quaternion.LookRotation(eThird, eThin));
+                bottom = centre - eThin * (len[th] * 0.5f);
+            }
+            float scale = Mathf.Min(maxSize / biggest, lieFlat ? 2.2f : 1.6f);
+            root.transform.localScale = Vector3.one * scale;
             inner.localPosition = -(inner.localRotation * bottom);
             return root;
         }
