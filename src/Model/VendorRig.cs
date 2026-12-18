@@ -47,6 +47,9 @@ namespace BlackMarket.Model
         private readonly V3[] _wrist = new V3[2];
         private readonly V3[] _aim = new V3[2];
         private readonly float[] _point = new float[2];
+        private readonly float[] _over = new float[2];
+        // pointing over the lid (tuned with `Preview.dll <dir> clip` so no arm goes through the lid)
+        public static float PointLift = 0.13f, PointReach = 0.12f, PoleUp = 0.25f, RestLift = 0.055f;
         private float _rub;
         private float _needleAngle = -120f;
         private bool _first = true;
@@ -271,6 +274,7 @@ namespace BlackMarket.Model
             _rub += (rubTarget - _rub) * Damp(4f, dt);
 
             V3 lidTop = Layout.LidPoint(new V3(0f, 0.04f, Layout.TrunkDepth + 0.01f));
+            V3 lidEdge = Layout.LidPoint(new V3(0f, 0f, Layout.TrunkDepth));
 
             for (int s = 0; s < 2; s++)
             {
@@ -279,7 +283,7 @@ namespace BlackMarket.Model
                 float point;
 
                 // rest: hand on the lid's top edge, fingers over it
-                V3 rest = lidTop + new V3(sx * 0.2f, 0.035f, -0.08f);
+                V3 rest = lidTop + new V3(sx * 0.2f, RestLift, -0.08f);
                 V3 restAim = new V3(sx * 0.1f, -0.25f, 1f).Norm;
                 // rub: hands together in front of the chest
                 float rc = t * 7f;
@@ -291,22 +295,26 @@ namespace BlackMarket.Model
                 up = V3.Lerp(V3.Up, new V3(sx, 0.4f, 0f).Norm, _rub).Norm;
                 point = 0f;
 
+                bool reachOver = false;
                 if (s == pointHand)
                 {
-                    V3 hover = i.Selected == 3 ? itemAim + new V3(0.06f * sx, 0.22f, 0.1f) : itemAim + new V3(0.05f * sx, 0.17f, -0.13f);
+                    // the lid stands between him and the goods: the wrist goes over its top edge and the finger points down at the item
+                    V3 hover = new V3(itemAim.x + 0.04f * sx, lidEdge.y + PointLift, lidEdge.z + PointReach);
                     hover += new V3(0f, 0.01f * Mathx.Sin(t * 2.2f), 0f);
                     wrist = hover;
                     aim = (itemAim - hover).Norm;
-                    up = V3.Up;
+                    up = new V3(0f, 0.3f, -1f).Norm;
                     point = 1f;
+                    reachOver = true;
                 }
 
-                // the deal: a quick snatch toward the customer, then back
+                // the deal: a quick snatch toward the customer over the lid, then back
                 if (i.DealAge < 1.1f && (s == (pointHand < 0 ? 0 : pointHand)))
                 {
                     float d = Mathx.Sin(Math.Min(1f, i.DealAge / 1.1f) * (float)Math.PI);
-                    wrist = V3.Lerp(wrist, new V3(sx * 0.12f, 0.88f, 0.78f), d);
-                    aim = V3.Lerp(aim, new V3(0f, -0.4f, 1f).Norm, d).Norm;
+                    wrist = V3.Lerp(wrist, new V3(sx * 0.14f, lidEdge.y + PointLift + 0.02f, lidEdge.z + PointReach + 0.02f), d);
+                    aim = V3.Lerp(aim, new V3(0f, -0.5f, 1f).Norm, d).Norm;
+                    if (d > 0.05f) reachOver = true;
                 }
 
                 // drumming fingers on the lid when resting
@@ -316,7 +324,10 @@ namespace BlackMarket.Model
                 _aim[s] = V3.Lerp(_aim[s], aim, kk).Norm;
                 _point[s] += (point - _point[s]) * kk;
 
-                SolveArm(s, _wrist[s], new V3(sx * 1f, -0.7f, -0.5f).Norm);
+                _over[s] += ((reachOver ? 1f : 0f) - _over[s]) * kk;
+                // reaching over the lid: elbow out and up so the forearm clears the top edge
+                V3 pole = V3.Lerp(new V3(sx * 1f, -0.7f, -0.5f), new V3(sx * 1f, PoleUp, -0.35f), _over[s]).Norm;
+                SolveArm(s, _wrist[s], pole);
                 // hand orientation in the vendor frame
                 M3 handRoot = M3.Look(_aim[s], up);
                 _hand[s].Rot = _fore[s].RootRot().T * handRoot;
