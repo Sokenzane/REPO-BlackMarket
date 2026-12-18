@@ -371,7 +371,7 @@ namespace BlackMarket
                 try
                 {
                     if (StatsManager.instance != null && StatsManager.instance.itemDictionary.TryGetValue(itemKey, out var item) && item != null)
-                        clone = CloneItemVisual(item, Layout.SlotSize(slot), slot == 3);
+                        clone = CloneItemVisual(item, Layout.SlotSize(slot), slot == Layout.LidSlot ? 1 : slot == Layout.LongSlot ? 2 : 0);
                 }
                 catch (Exception e) { Plugin.Log.LogDebug($"No model for {itemKey}: {e.Message}"); }
             }
@@ -389,7 +389,7 @@ namespace BlackMarket
         /// <summary>
         /// A copy of the item's meshes only (no scripts, no physics, no network), scaled to fit the slot, standing on it.
         /// </summary>
-        private static GameObject CloneItemVisual(Item item, float maxSize, bool lieFlat)
+        private static GameObject CloneItemVisual(Item item, float maxSize, int flat)
         {
             GameObject prefab = null;
             try { prefab = item.prefab != null ? item.prefab.Prefab : null; } catch { }
@@ -439,12 +439,25 @@ namespace BlackMarket
             float biggest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             if (!any || biggest < 0.01f || biggest > 5f) { Object.Destroy(root); return null; }
 
-            // long items lie along the slot's X axis
-            if (lieFlat && size.z > size.x) inner.localRotation = Quaternion.Euler(0f, 90f, 0f);
-            float scale = Mathf.Min(maxSize / biggest, 1.6f);
-            root.transform.localScale = Vector3.one * scale;
             Vector3 centre = (min + max) * 0.5f;
             Vector3 bottom = new Vector3(centre.x, min.y, centre.z);
+            bool lieFlat = flat != 0;
+            if (lieFlat)
+            {
+                // lay the item flat on its thinnest side (the slot's up), whatever way the prefab stands. On the lid
+                // (flat 1) the longest side runs along the lid's width (X); on the trunk (flat 2) along its depth (Z).
+                var axes = new[] { Vector3.right, Vector3.up, Vector3.forward };
+                var len = new[] { size.x, size.y, size.z };
+                int lo = 0, th = 0;
+                for (int k = 1; k < 3; k++) { if (len[k] > len[lo]) lo = k; if (len[k] < len[th]) th = k; }
+                if (lo == th) th = (lo + 1) % 3;
+                Vector3 eLong = axes[lo], eThin = axes[th], eThird = Vector3.Cross(eLong, eThin);
+                inner.localRotation = flat == 1 ? Quaternion.Inverse(Quaternion.LookRotation(eThird, eThin))
+                                                : Quaternion.Inverse(Quaternion.LookRotation(eLong, eThin));
+                bottom = centre - eThin * (len[th] * 0.5f);
+            }
+            float scale = Mathf.Min(maxSize / biggest, lieFlat ? 2f : 1.6f);
+            root.transform.localScale = Vector3.one * scale;
             inner.localPosition = -(inner.localRotation * bottom);
             return root;
         }
@@ -560,7 +573,7 @@ namespace BlackMarket
                 float along = Vector3.Dot(to, ray.direction);
                 if (along < 0.2f || along > ModConfig.PickReach.Value) continue;
                 float off = Vector3.Cross(ray.direction, to).magnitude;
-                float tol = c == 3 ? 0.2f : 0.12f;
+                float tol = c == Layout.LongSlot ? 0.15f : 0.12f;
                 if (off > tol) continue;
                 float score = off / tol + along * 0.05f;
                 if (score < best)
