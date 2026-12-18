@@ -13,7 +13,7 @@ Works in solo and multiplayer. **Only the host needs the mod** to run him: deals
 ## How it works
 
 1. **Find him.** He sets up in a different spot every level, in the far half of the map, backed against a wall. Look for two amber eyes in the dark. His lantern only sputters alight when you come within a few metres, and he snickers.
-2. **Check his stock.** His trunk shows the real items on red velvet, each with a paper price tag; the weapon hangs inside the lid. Stand near him and a panel lists them too. One item per category, picked from the game's shop:
+2. **Check his stock.** His trunk shows the real items in a row on red velvet, each with a paper price tag. Stand near him and a panel lists them too. One item per category, picked from the game's shop:
 
    | Slot | Examples |
    |---|---|

@@ -50,7 +50,7 @@ When installing by hand into an r2modman profile, also add an entry to the profi
 - **Host only decides.** `MarketManager` runs on the host (or in solo). 3 s after a level starts it rolls the spawn chance,
   the stock and the spot. Only in real levels (`SemiFunc.RunIsLevel`), never in the shop, lobby or arena.
 - **Layout.** `Model/Layout`: vendor at the origin facing +Z, trunk centre z 0.7 (top 0.62 m), tray z 1.5 (radius 0.46),
-  lantern hook on a pole at the trunk's front-left corner. Slots = goods categories; the weapon slot is on the lid.
+  lantern hook on a pole at the trunk's front-left corner. Slots = goods categories: four in a row on the trunk (the weapon lies flat along the depth), "Other" flat inside the lid (`Layout.LidSlot`).
 - **Spot.** `SemiFunc.LevelPointsGetAll()` minus truck/extraction rooms and points within 8 m of an extraction point, sorted by
   distance to `LevelGenerator.LevelPathTruck`; the far half is tried first in random order. At a point: floor raycast, 16 horizontal
   rays to find the nearest wall, the vendor stands 0.5 m from it facing out; capsule check for his body, floor and clearance check for
@@ -59,7 +59,7 @@ When installing by hand into an r2modman profile, also add an entry to the profi
   `itemType` -> slot: grenade; healthPack; drone; melee/gun/launcher; orb/tracker/mine/tool (optional "Other"). Upgrades, crystals,
   carts and vehicles are never sold. Shop price = the game's formula (`ItemAttributes.GetValue`: random in the item's value range x
   `ShopManager.itemValueMultiplier`, rounded up to $1K, health pack adjustment), then x 50-180%, rounded to $100.
-- **Pick.** Every machine with the mod: camera ray vs each slot's aim point (distance to the ray < 0.12 m, 0.2 m for the
+- **Pick.** Every machine with the mod: camera ray vs each slot's aim point (distance to the ray < 0.12 m, 0.15 m for the
   weapon, within `PickReach`, no `Default` wall in between). `InputKey.Interact` while not grabbing toggles the pick.
   Host: `_picks[actor]`; client: event 160 `"BKS"` (level id, slot) to the master client.
 - **Offer.** Every 0.2 s the host looks at `ValuableDirector.valuableList`. Holders are tracked per valuable

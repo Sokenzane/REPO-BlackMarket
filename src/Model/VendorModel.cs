@@ -16,26 +16,32 @@ namespace BlackMarket.Model
         public static readonly V3 LanternHook = new V3(-0.74f, 1.36f, 1.0f); // hangs from a crooked pole clamped to the trunk
         public const int Slots = 5;                                    // one per GoodsCategory
 
-        /// <summary>Slot of each goods category (enum order: Grenade, Health, Drone, Weapon, Other). Weapon hangs in the lid.</summary>
+        /// <summary>Slot of each goods category (enum order: Grenade, Health, Drone, Weapon, Other).
+        /// The four main goods stand in one row on the trunk, the weapon lying flat at his right hand end (the customer's left).
+        /// "Other" (off by default) hangs flat inside the lid.</summary>
         public static V3 SlotBase(int cat)
         {
             switch (cat)
             {
-                case 0: return new V3(-0.37f, TrunkTop, 0.73f);
-                case 1: return new V3(-0.125f, TrunkTop, 0.73f);
-                case 2: return new V3(0.125f, TrunkTop, 0.73f);
-                case 4: return new V3(0.37f, TrunkTop, 0.73f);
-                default: return LidPoint(new V3(0f, -0.035f, 0.185f)); // weapon: on the inside of the lid
+                case 0: return new V3(-0.38f, TrunkTop, 0.73f);
+                case 1: return new V3(-0.13f, TrunkTop, 0.73f);
+                case 2: return new V3(0.12f, TrunkTop, 0.73f);
+                case 3: return new V3(0.37f, TrunkTop, 0.70f);
+                default: return LidPoint(new V3(0f, -0.035f, 0.185f)); // other: on the inside of the lid
             }
         }
 
+        /// <summary>The slot that hangs inside the lid instead of standing on the trunk.</summary>
+        public const int LidSlot = 4;
+        /// <summary>The slot whose goods lie flat along the trunk's depth (long items).</summary>
+        public const int LongSlot = 3;
+
         /// <summary>Largest size of the goods model in a slot.</summary>
-        public static float SlotSize(int cat) => cat == 3 ? 0.46f : 0.2f;
+        public static float SlotSize(int cat) => cat == LongSlot ? 0.3f : cat == LidSlot ? 0.3f : 0.2f;
 
         /// <summary>Point to aim at to pick a slot (centre of the goods).</summary>
-        public static V3 SlotAim(int cat) => cat == 3 ? SlotBase(cat) : SlotBase(cat) + new V3(0f, 0.08f, 0f);
+        public static V3 SlotAim(int cat) => cat == LidSlot ? SlotBase(cat) : SlotBase(cat) + new V3(0f, cat == LongSlot ? 0.05f : 0.08f, 0f);
 
-        /// <summary>A point given in the lid's frame (closed lid lies along +Z from the hinge, inside face is -Y).</summary>
         public static V3 LidPoint(V3 local) => Hinge + M3.AxisX(LidOpen) * local;
         public static M3 LidRot => M3.AxisX(LidOpen);
     }
@@ -412,23 +418,25 @@ namespace BlackMarket.Model
             for (int c = 0; c < Layout.Slots; c++)
             {
                 var slot = goods.Empty("Slot" + c, Layout.SlotBase(c));
-                if (c == 3) slot.Rot = Layout.LidRot * M3.AxisX(180f);   // lies flat against the lid, facing the customer
+                if (c == Layout.LidSlot) slot.Rot = Layout.LidRot * M3.AxisX(180f);   // lies flat against the lid, facing the customer
                 // brass ring under each item, glows when you pick it
                 var ring = slot.Part("Spot" + c, Geo.Arc(0.075f, 0.006f, 0f, 360f, 24, 5), "spot", new V3(0f, 0.004f, 0f), new V3(90f, 0f, 0f));
                 ring.CastShadows = false;
-                if (c == 3) ring.Scale = new V3(2.8f, 1f, 0.55f);
+                if (c == Layout.LidSlot) ring.Scale = new V3(2.8f, 1f, 0.55f);
+                if (c == Layout.LongSlot) ring.Scale = new V3(1f, 1f, 1.9f);
                 // your pick: a second, teal ring and a small diamond spinning above the item
                 var pick = slot.Part("Pick" + c, Geo.Arc(0.092f, 0.008f, 0f, 360f, 28, 5), "pick", new V3(0f, 0.006f, 0f), new V3(90f, 0f, 0f));
                 pick.CastShadows = false;
-                if (c == 3) pick.Scale = new V3(2.6f, 1f, 0.6f);
-                var mark = slot.Part("PickMark" + c, Geo.Sphere(1f, 4, 2), "pick", c == 3 ? new V3(0f, 0.04f, 0.0f) : new V3(0f, 0.24f, 0f), default, new V3(0.018f, 0.03f, 0.018f));
+                if (c == Layout.LidSlot) pick.Scale = new V3(2.6f, 1f, 0.6f);
+                if (c == Layout.LongSlot) pick.Scale = new V3(1f, 1f, 1.75f);
+                var mark = slot.Part("PickMark" + c, Geo.Sphere(1f, 4, 2), "pick", c == Layout.LidSlot ? new V3(0f, 0.04f, 0.0f) : new V3(0f, c == Layout.LongSlot ? 0.16f : 0.24f, 0f), default, new V3(0.018f, 0.03f, 0.018f));
                 mark.CastShadows = false;
                 var stand = slot.Empty("Goods" + c, new V3(0f, 0.008f, 0f));
                 stand.Add(FallbackGoods(c));
 
                 // price tag: a paper label on a string
-                var tagPos = c == 3 ? Layout.LidPoint(new V3(-0.4f, -0.02f, 0.1f)) : Layout.SlotBase(c) + new V3(0.0f, 0.0f, 0.12f);
-                var tag = goods.Empty("Tag" + c, tagPos, c == 3 ? new V3(-12f, 0f, 8f) : new V3(-62f, 0f, (c % 2 == 0 ? 6f : -5f)));
+                var tagPos = c == Layout.LidSlot ? Layout.LidPoint(new V3(-0.4f, -0.02f, 0.1f)) : Layout.SlotBase(c) + new V3(0.0f, 0.0f, c == Layout.LongSlot ? 0.16f : 0.12f);
+                var tag = goods.Empty("Tag" + c, tagPos, c == Layout.LidSlot ? new V3(-12f, 0f, 8f) : new V3(-62f, 0f, (c % 2 == 0 ? 6f : -5f)));
                 tag.Part("Card", Geo.Extrude(new[] { -0.045f, -0.024f, 0.045f, -0.024f, 0.045f, 0.024f, -0.03f, 0.024f, -0.052f, 0f }, 0.003f), "paper", V3.Zero);
                 tag.Part("Hole", Geo.Arc(0.005f, 0.0015f, 0f, 360f, 8, 3), "brass", new V3(-0.037f, 0f, 0.002f));
                 var txt = tag.Empty("Price" + c, new V3(0.006f, 0f, 0.0025f));
@@ -462,10 +470,12 @@ namespace BlackMarket.Model
                     }
                     n.Part("G{cat}Lens", Geo.Sphere(0.014f, 10, 8), "gLight", new V3(0f, 0.03f, 0.05f));
                     break;
-                case 3: // weapon (lies along X)
-                    n.Part("G{cat}Shaft", Geo.Cylinder(0.014f, 0.34f, 10), "woodDark", new V3(-0.12f, 0f, 0.015f), new V3(0f, 0f, -90f));
-                    n.Part("G{cat}Head", Geo.Box(new V3(0.1f, 0.07f, 0.04f)), "iron", new V3(0.24f, 0f, 0.02f));
-                    n.Part("G{cat}Grip", Geo.Cylinder(0.017f, 0.09f, 10), "gRed", new V3(-0.12f, 0f, 0.015f), new V3(0f, 0f, -90f));
+                case 3: // weapon: lies flat along the trunk's depth, head toward the customer
+                    var w = n.Empty("G{cat}Flat", new V3(0f, 0.02f, 0f), new V3(0f, -90f, 0f));
+                    w.Scale = new V3(0.5f, 0.5f, 0.5f);
+                    w.Part("G{cat}Shaft", Geo.Cylinder(0.014f, 0.34f, 10), "woodDark", new V3(-0.18f, 0f, 0.015f), new V3(0f, 0f, -90f));
+                    w.Part("G{cat}Head", Geo.Box(new V3(0.1f, 0.07f, 0.04f)), "iron", new V3(0.18f, 0f, 0.02f));
+                    w.Part("G{cat}Grip", Geo.Cylinder(0.017f, 0.09f, 10), "gRed", new V3(-0.18f, 0f, 0.015f), new V3(0f, 0f, -90f));
                     break;
                 default: // gadget
                     n.Part("G{cat}Box", Geo.Box(new V3(0.07f, 0.06f, 0.07f)), "gYellow", new V3(0f, 0.03f, 0f));

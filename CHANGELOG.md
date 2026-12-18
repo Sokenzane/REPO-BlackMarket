@@ -8,7 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - **New look for the vendor, "The Lock Keeper".** A crooked petrol-blue hood with a rolled, stitched edge over a black face where only his eyes show. Rust scarf, long split coat with patches and a torn hem, brass arms and legs with hazard-striped cuffs. His leather pack carries a bedroll, two exhaust pipes, a pressure gauge and a big keyhole lock, and the same keyhole shows up on his belt buckle and on the tray. The lantern hangs from a pinned handle under a wider rain cap. About 59,600 triangles, one 1024 texture.
 - He no longer puts his arm through the lid. To point at the item you picked, and when he hands over a deal, he reaches over the top of the lid and points down at it. His resting hands sit a little higher on the lid edge.
-- The weapon on the inside of the lid now lies flat against it, its long side across the lid, whatever way the item's model stands. It used to stick out of the lid and look like it was sitting on top of the other goods.
+- **The weapon moved from the lid to the trunk.** The four goods now stand in one row: weapon, drone, health pack, grenade (from your left). The weapon lies flat, pointing at you, whatever way the item's model stands. On the lid it used to stick out and look like it was sitting on top of the other goods.
+- "Other" goods (`SellOther`, off by default) now hang flat inside the lid, where the weapon used to be.
 
 ### Notes
 - The new model was made by GPT-6.3 Astra (OpenAI) through Codex. The AI disclosure in this README and the assembly metadata say so.
