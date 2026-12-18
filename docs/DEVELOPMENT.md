@@ -138,3 +138,14 @@ At run time `BakedModel.ApplyTo` drops the procedural meshes that don't glow or 
 lantern glass and flame, tray lamps, slot rings, the gauge needle and the goods) and adds the sculpted mesh of each
 node as a child `<Node>_Sculpt` with the shared "atlas" material, so every animation of 1.2.0 still drives it.
 Parts that must follow his breathing (mantle, scarf, pack) are tagged with the `Chest` node, not `Body`.
+
+### The Lock Keeper (1.6.0)
+
+The shipped model comes from `tools/blender/variant_astra.py` (made by GPT-6.3 Astra through Codex), baked with
+`tools/blender/bake_astra.py` and rendered with `tools/blender/render_astra.py`. Steps and design notes:
+`docs/preview/astra/DESIGN.md`. Its baked output is in `tools/blender/variants/astra/` and copied as is into `assets/`.
+
+**Arm vs lid check.** `dotnet Preview.dll <dir> clip` (with `BK_SCULPT` pointing at the baked model) runs every rig
+state (no pick, each slot, countdown, deal) for 12 s and reports any arm vertex inside the lid or the trunk case.
+It must print `ALL CLEAR`. The pointing pose goes over the lid edge: `VendorRig.PointLift`, `PointReach`, `PoleUp`
+and `RestLift` are the knobs (env `BK_LIFT`, `BK_REACH`, `BK_POLE`, `BK_REST_LIFT` override them in the check).

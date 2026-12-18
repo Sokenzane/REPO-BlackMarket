@@ -92,7 +92,7 @@ It also lists his stock with the real shop price of each item.
 
 ## AI disclosure
 
-This mod was made with the help of generative AI. The code, the vendor's 3D model and textures (made with Blender scripts), the icon and this README were made with **Claude**, Anthropic's AI model, following Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
+This mod was made with the help of generative AI. The code, the icon and this README were made with **Claude**, Anthropic's AI model. Since 1.6.0, the vendor's 3D model and textures (made with Blender scripts) come from **GPT-6.3 Astra**, OpenAI's model, run through Codex. Both followed Sokenzane's ideas and direction. Sokenzane designed the mod and decides what goes into each release.
 
 ## Source and license
 
