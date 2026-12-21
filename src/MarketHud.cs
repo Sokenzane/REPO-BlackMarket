@@ -37,7 +37,7 @@ namespace BlackMarket
             if (m.LineSeq != _seenLineSeq)
             {
                 _seenLineSeq = m.LineSeq;
-                _line = m.Line;
+                _line = m.Line; // translated when drawn
                 _lineUntil = Time.time + LineSeconds;
             }
         }
@@ -63,7 +63,7 @@ namespace BlackMarket
             if (line != null && dist < LineDistance)
             {
                 var r = new Rect(0f, Screen.height * 0.72f, Screen.width, 40f * s);
-                string q = $"\"{line}\"";
+                string q = Lang.French ? $"« {Texts.Localize(line)} »" : $"\"{line}\"";
                 GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), q, _shadow);
                 GUI.Label(r, $"<i><color=#FFB547>{q}</color></i>", _quote);
             }
@@ -78,11 +78,12 @@ namespace BlackMarket
                     string key = InteractKey();
                     bool picked = m.LocalPick == vis.AimedSlot;
                     bool afford = m.Credit >= e.Price;
-                    string verb = picked ? (afford ? "<color=#5CE0C6>Buy</color>" : "Buy") : "Pick";
+                    string buy = Lang.T("Buy", "Acheter");
+                    string verb = picked ? (afford ? $"<color=#5CE0C6>{buy}</color>" : buy) : Lang.T("Pick", "Choisir");
                     string txt = $"<b>[{key}]</b> {verb}  <color=#E8E0D0>{e.DisplayName}</color>  <b><color=#FFD27A>{Texts.Money(e.Price)}</color></b>";
                     string sub = afford
-                        ? $"Credit {Texts.Money(m.Credit)}"
-                        : $"Credit {Texts.Money(m.Credit)}  -  <color=#FF8A6A>{Texts.Money(e.Price - m.Credit)} more on his tray</color>";
+                        ? $"{Lang.T("Credit", "Crédit")} {Texts.Money(m.Credit)}"
+                        : Lang.T($"Credit {Texts.Money(m.Credit)}  -  <color=#FF8A6A>{Texts.Money(e.Price - m.Credit)} more on his tray</color>", $"Crédit {Texts.Money(m.Credit)}  -  <color=#FF8A6A>encore {Texts.Money(e.Price - m.Credit)} sur son plateau</color>");
                     var r = new Rect(0f, Screen.height * 0.56f, Screen.width, 30f * s);
                     GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), StripTags(txt), _promptShadow);
                     GUI.Label(r, txt, _prompt);
@@ -96,8 +97,8 @@ namespace BlackMarket
             if (m.TrayCounting && dist < LineDistance)
             {
                 float left = m.TrayRemaining;
-                string big = $"CREDIT IN {left:0.0}";
-                string small = $"+{Texts.Money(m.TrayValue)} to the team credit ({Texts.Money(m.Credit)} now)   -   pick it up to cancel";
+                string big = Lang.T($"CREDIT IN {left:0.0}", $"CRÉDIT DANS {left:0.0}");
+                string small = Lang.T($"+{Texts.Money(m.TrayValue)} to the team credit ({Texts.Money(m.Credit)} now)   -   pick it up to cancel", $"+{Texts.Money(m.TrayValue)} au crédit d'équipe ({Texts.Money(m.Credit)} au total)   -   reprends-le pour annuler");
                 var r1 = new Rect(0f, Screen.height * 0.18f, Screen.width, 44f * s);
                 var r2 = new Rect(0f, r1.yMax, Screen.width, 28f * s);
                 GUI.Label(new Rect(r1.x + 2f, r1.y + 2f, r1.width, r1.height), big, _bigShadow);
@@ -118,15 +119,15 @@ namespace BlackMarket
             float x = rect.x + 12f * s;
             float w = width - 24f * s;
 
-            GUI.Label(new Rect(x, y, w, lineH * 1.2f), "BLACK MARKET", _title);
-            GUI.Label(new Rect(x, y, w, lineH * 1.2f), $"<b>CREDIT <color=#5CE0C6>{Texts.Money(m.Credit)}</color></b>", _right);
+            GUI.Label(new Rect(x, y, w, lineH * 1.2f), Lang.T("BLACK MARKET", "MARCHÉ NOIR"), _title);
+            GUI.Label(new Rect(x, y, w, lineH * 1.2f), $"<b>{Lang.T("CREDIT", "CRÉDIT")} <color=#5CE0C6>{Texts.Money(m.Credit)}</color></b>", _right);
             y += lineH * 1.2f;
             foreach (var e in m.Stock)
             {
                 bool picked = (int)e.Category == m.LocalPick && !e.Sold;
                 string mark = picked ? "<color=#FFB547>> </color>" : "   ";
                 string left = $"{mark}{Texts.Category(e.Category)}  <color={(picked ? "#FFE3A8" : "#C9C9C9")}>{e.DisplayName}</color>";
-                string right = e.Sold ? "<color=#777777>SOLD</color>"
+                string right = e.Sold ? Lang.T("<color=#777777>SOLD</color>", "<color=#777777>VENDU</color>")
                     : $"<b><color={(m.Credit >= e.Price ? "#FFD27A" : "#9C8456")}>{Texts.Money(e.Price)}</color></b>";
                 if (e.Sold) left = $"   <color=#777777>{Texts.Category(e.Category)}  {e.DisplayName}</color>";
                 GUI.Label(new Rect(x, y, w, lineH), left, _text);
@@ -135,11 +136,11 @@ namespace BlackMarket
             }
             y += lineH * 0.3f;
             string k = InteractKey();
-            GUI.Label(new Rect(x, y, w, lineH), "<color=#9A9A9A>Valuables left on his tray become team credit.</color>", _text);
+            GUI.Label(new Rect(x, y, w, lineH), Lang.T("<color=#9A9A9A>Valuables left on his tray become team credit.</color>", "<color=#9A9A9A>Les objets posés sur son plateau deviennent du crédit d'équipe.</color>"), _text);
             y += lineH;
-            GUI.Label(new Rect(x, y, w, lineH), $"<color=#9A9A9A>Look at an item: [{k}] to pick, [{k}] again to buy.</color>", _text);
+            GUI.Label(new Rect(x, y, w, lineH), Lang.T($"<color=#9A9A9A>Look at an item: [{k}] to pick, [{k}] again to buy.</color>", $"<color=#9A9A9A>Regarde un objet : [{k}] pour choisir, [{k}] encore pour acheter.</color>"), _text);
             y += lineH;
-            GUI.Label(new Rect(x, y, w, lineH), "<color=#9A9A9A>Credit is lost when the level ends.</color>", _text);
+            GUI.Label(new Rect(x, y, w, lineH), Lang.T("<color=#9A9A9A>Credit is lost when the level ends.</color>", "<color=#9A9A9A>Le crédit est perdu à la fin du niveau.</color>"), _text);
         }
 
         private static StockEntry Find(MarketManager m, int slot)
