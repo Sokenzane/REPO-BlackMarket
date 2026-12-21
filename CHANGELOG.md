@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - French translation. New `Language` setting (Auto, English, French) in "1. General": Auto follows the game's language. Local to each player and applied right away.
+- In French, the option names in REPOConfig and the option descriptions in the config file are translated too.
 - The host still sends the vendor's lines in English and each player's mod translates them, so mixed languages and players still on 1.6.0 work together.
 
 
