@@ -462,9 +462,9 @@ namespace BlackMarket
             if (announce)
             {
                 var e = Available(slot);
-                if (e != null) MarketHud.ShowLocalLine(Texts.Pick(Texts.Picked) + $" {e.DisplayName}, {Texts.Money(e.Price)}." +
-                    (Credit >= e.Price ? " Press again, it's yours." : " Put more on my tray."));
-                else MarketHud.ShowLocalLine("Just browsing? Heh.");
+                if (e != null) MarketHud.ShowLocalLine(Texts.Localize(Texts.Pick(Texts.Picked)) + $" {e.DisplayName}, {Texts.Money(e.Price)}." +
+                    (Credit >= e.Price ? Lang.T(" Press again, it's yours.", " Appuie encore, c'est à toi.") : Lang.T(" Put more on my tray.", " Mets-en plus sur mon plateau.")));
+                else MarketHud.ShowLocalLine(Texts.JustBrowsing);
             }
         }
 
@@ -582,8 +582,8 @@ namespace BlackMarket
         /// <summary>The vendor takes a valuable; its value goes to the team credit. Host only.</summary>
         internal string Deposit(ValuableObject v, bool forced)
         {
-            if (!IsHost() || !Active) return "The vendor is not here.";
-            if (v == null || v.physGrabObject == null) return "No valuable.";
+            if (!IsHost() || !Active) return Lang.T("The vendor is not here.", "Le vendeur n'est pas là.");
+            if (v == null || v.physGrabObject == null) return Lang.T("No valuable.", "Pas d'objet de valeur.");
             int value = Mathf.Max(0, Mathf.FloorToInt(v.dollarValueCurrent));
             if (_pendingId == v.GetInstanceID()) ClearPending();
             // Same call the extraction uses: the valuable is gone for everyone, modded or not.
@@ -591,7 +591,7 @@ namespace BlackMarket
             Credit += value;
             DealSeq++;
             Say(Texts.Credited(value, Credit), true);
-            string msg = $"Took {v.name} ({Texts.Money(value)}), credit now {Texts.Money(Credit)}" + (forced ? " [dev]" : "");
+            string msg = Lang.T($"Took {v.name} ({Texts.Money(value)}), credit now {Texts.Money(Credit)}", $"{v.name} pris ({Texts.Money(value)}), crédit : {Texts.Money(Credit)}") + (forced ? " [dev]" : "");
             Plugin.Log.LogInfo(msg);
             return msg;
         }
@@ -599,23 +599,23 @@ namespace BlackMarket
         /// <summary>A player buys an item with the team credit. Host only.</summary>
         internal string Buy(int actor, int slot, bool forced)
         {
-            if (!IsHost() || !Active) return "The vendor is not here.";
+            if (!IsHost() || !Active) return Lang.T("The vendor is not here.", "Le vendeur n'est pas là.");
             var deal = Available(slot);
             if (deal == null)
             {
                 RefuseSeq++;
                 Say(Stock.All(s => s.Sold) ? Texts.SoldOut : Texts.Pick(Texts.Gone), false);
-                return "That item is gone.";
+                return Lang.T("That item is gone.", "Cet objet n'est plus là.");
             }
             if (Credit < deal.Price)
             {
                 RefuseSeq++;
                 Say(Texts.TooPoor(deal.Price, Credit), true);
                 Plugin.Log.LogInfo($"Refused {deal.DisplayName} ({Texts.Money(deal.Price)}) to #{actor}: credit {Texts.Money(Credit)}.");
-                return $"Not enough credit ({Texts.Money(Credit)} for {Texts.Money(deal.Price)}).";
+                return Lang.T($"Not enough credit ({Texts.Money(Credit)} for {Texts.Money(deal.Price)}).", $"Pas assez de crédit ({Texts.Money(Credit)} pour {Texts.Money(deal.Price)}).");
             }
             if (!_stockItems.TryGetValue(deal, out var item) || item == null)
-                return "Stock entry lost its item.";
+                return Lang.T("Stock entry lost its item.", "Cette ligne du stock a perdu son objet.");
 
             Vector3 tray = TrayPosition;
             Quaternion facing = Quaternion.Euler(0f, Yaw, 0f);
@@ -623,7 +623,7 @@ namespace BlackMarket
             if (go == null)
             {
                 Plugin.Log.LogError($"Could not spawn {item.name}.");
-                return "Could not spawn the item.";
+                return Lang.T("Could not spawn the item.", "Impossible de faire apparaître l'objet.");
             }
 
             Credit -= deal.Price;
@@ -840,7 +840,7 @@ namespace BlackMarket
         internal string DevMoveToMe()
         {
             var me = PlayerAvatar.instance;
-            if (me == null) return "No local player.";
+            if (me == null) return Lang.T("No local player.", "Pas de joueur local.");
             if (Stock.Count == 0) RollStock();
             Vector3 fwd = me.transform.forward;
             fwd.y = 0f;
@@ -851,22 +851,23 @@ namespace BlackMarket
             if (!ok) p = me.transform.position + fwd * 3.4f;
             float yaw = Quaternion.LookRotation(-fwd).eulerAngles.y;
             SetPlace(p, yaw);
-            return "The vendor is now in front of you.";
+            return Lang.T("The vendor is now in front of you.", "Le vendeur est maintenant devant toi.");
         }
 
         internal string DevReroll()
         {
             if (Stock.Count == 0) RollStock();
-            if (!VendorPlacement.TryFindSpot(out var pos, out var yaw)) return "No quiet corner found, try again.";
+            if (!VendorPlacement.TryFindSpot(out var pos, out var yaw)) return Lang.T("No quiet corner found, try again.", "Aucun coin tranquille trouvé, réessaie.");
             SetPlace(pos, yaw);
-            return $"New spot, {Vector3.Distance(pos, PlayerAvatar.instance != null ? PlayerAvatar.instance.transform.position : pos):0} m from you.";
+            float far = Vector3.Distance(pos, PlayerAvatar.instance != null ? PlayerAvatar.instance.transform.position : pos);
+            return Lang.T($"New spot, {far:0} m from you.", $"Nouvel emplacement, à {far:0} m de toi.");
         }
 
         internal string DevRestock()
         {
-            if (!RollStock()) return "Nothing could be stocked.";
+            if (!RollStock()) return Lang.T("Nothing could be stocked.", "Rien n'a pu être mis en stock.");
             Say(Texts.Pick(Texts.Greetings), true);
-            return "Fresh stock: " + string.Join(", ", Stock.Select(s => $"{s.DisplayName} {Texts.Money(s.Price)}"));
+            return Lang.T("Fresh stock: ", "Nouveau stock : ") + string.Join(", ", Stock.Select(s => $"{s.DisplayName} {Texts.Money(s.Price)}"));
         }
 
         internal string DevDepositHeld()
@@ -874,7 +875,7 @@ namespace BlackMarket
             var g = PhysGrabber.instance;
             var held = g != null ? g.grabbedPhysGrabObject : null;
             var v = held != null ? held.GetComponent<ValuableObject>() : null;
-            if (v == null) return "Hold a valuable first.";
+            if (v == null) return Lang.T("Hold a valuable first.", "Prends d'abord un objet de valeur.");
             return Deposit(v, true);
         }
 
@@ -883,28 +884,28 @@ namespace BlackMarket
             Credit += dollars;
             DealSeq++;
             _dirty = true;
-            return $"Credit now {Texts.Money(Credit)}.";
+            return Lang.T($"Credit now {Texts.Money(Credit)}.", $"Crédit : {Texts.Money(Credit)}.");
         }
 
         internal string DevBuyPick()
         {
-            if (LocalPick < 0) return "Pick an item first (look at it, press E).";
+            if (LocalPick < 0) return Lang.T("Pick an item first (look at it, press E).", "Choisis d'abord un objet (regarde-le, appuie sur E).");
             return Buy(LocalActor(), LocalPick, true);
         }
 
         internal IEnumerable<string> DevDebugLines()
         {
-            if (!Active) { yield return "Vendor: not on this level."; yield break; }
+            if (!Active) { yield return Lang.T("Vendor: not on this level.", "Vendeur : absent de ce niveau."); yield break; }
             var me = PlayerAvatar.instance;
             float dist = me != null ? Vector3.Distance(me.transform.position, Position) : -1f;
-            yield return $"Vendor at {Position.x:0},{Position.y:0},{Position.z:0}  ({dist:0} m)   deals: {DealsThisLevel}   credit: {Texts.Money(Credit)}";
+            yield return Lang.T($"Vendor at {Position.x:0},{Position.y:0},{Position.z:0}  ({dist:0} m)   deals: {DealsThisLevel}   credit: {Texts.Money(Credit)}", $"Vendeur en {Position.x:0},{Position.y:0},{Position.z:0}  ({dist:0} m)   ventes : {DealsThisLevel}   crédit : {Texts.Money(Credit)}");
             yield return TrayCounting
-                ? $"Tray: {Texts.Money(TrayValue)} to credit, {TrayRemaining:0.0} s left"
-                : $"Tray: idle   picks: {string.Join(", ", _picks.Select(kv => $"#{kv.Key}={kv.Value}"))}";
+                ? Lang.T($"Tray: {Texts.Money(TrayValue)} to credit, {TrayRemaining:0.0} s left", $"Plateau : {Texts.Money(TrayValue)} vers le crédit, encore {TrayRemaining:0.0} s")
+                : $"{Lang.T("Tray: idle   picks", "Plateau : libre   choix")}: {string.Join(", ", _picks.Select(kv => $"#{kv.Key}={kv.Value}"))}";
             foreach (var s in Stock)
             {
                 string pct = s.ShopPrice > 0 ? $"{100f * s.Price / s.ShopPrice:0}%" : "?";
-                yield return $"{Texts.Category(s.Category)}: {s.DisplayName}  {Texts.Money(s.Price)}  (shop {Texts.Money(s.ShopPrice)}, {pct})" + (s.Sold ? "  SOLD" : "");
+                yield return $"{Texts.Category(s.Category)}: {s.DisplayName}  {Texts.Money(s.Price)}  ({Lang.T("shop", "magasin")} {Texts.Money(s.ShopPrice)}, {pct})" + (s.Sold ? Lang.T("  SOLD", "  VENDU") : "");
             }
         }
     }

@@ -17,7 +17,9 @@ namespace BlackMarket
         {
             Instance = this;
             Log = Logger;
+            Lang.Bind(Config, "1. General");
             ModConfig.Bind(Config);
+            Lang.LocalizeConfig(Config);
 
             // No patch is needed: the mod reads game state and calls the game's own networked methods.
             // The Harmony instance is kept so future hooks share one owner id.
@@ -40,6 +42,6 @@ namespace BlackMarket
     {
         public const string Guid = "Sokenzane.BlackMarket";
         public const string Name = "Black Market";
-        public const string Version = "1.6.0";
+        public const string Version = "1.7.0";
     }
 }

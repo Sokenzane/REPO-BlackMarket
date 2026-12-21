@@ -11,7 +11,22 @@ namespace BlackMarket
     /// </summary>
     internal sealed class DevMenu : MonoBehaviour
     {
-        private static readonly string[] Actions =
+        private static string[] Actions => Lang.French ? ActionsFr : ActionsEn;
+
+        private static readonly string[] ActionsFr =
+        {
+            "Amener le vendeur devant moi",
+            "Déplacer le vendeur dans un autre coin",
+            "Réassort (nouveaux objets et prix)",
+            "Changer l'objet que je tiens en crédit",
+            "Le prochain achat est piégé",
+            "Balise au-dessus du vendeur (le voir de loin)",
+            "Ricaner maintenant",
+            "Donner 10K$ de crédit à l'équipe",
+            "Acheter tout de suite l'objet choisi",
+        };
+
+        private static readonly string[] ActionsEn =
         {
             "Bring the vendor in front of me",
             "Move the vendor to another corner",
@@ -75,7 +90,7 @@ namespace BlackMarket
             }
             catch (Exception e)
             {
-                SetStatus("Error: " + e.Message);
+                SetStatus(Lang.T("Error: ", "Erreur : ") + e.Message);
                 Plugin.Log.LogError($"Dev menu: {e}");
             }
 
@@ -92,14 +107,14 @@ namespace BlackMarket
         {
             var m = MarketManager.Instance;
             if (m == null) return;
-            if (!MarketManager.IsHost()) { SetStatus("Only the host can use the dev menu."); return; }
+            if (!MarketManager.IsHost()) { SetStatus(Lang.T("Only the host can use the dev menu.", "Seul l'hôte peut utiliser le menu dev.")); return; }
             if (_action == 5)
             {
                 VendorVisual.DebugBeacon = !VendorVisual.DebugBeacon;
-                SetStatus(VendorVisual.DebugBeacon ? "Beacon on." : "Beacon off.");
+                SetStatus(VendorVisual.DebugBeacon ? Lang.T("Beacon on.", "Balise activée.") : Lang.T("Beacon off.", "Balise désactivée."));
                 return;
             }
-            if (!m.DevCanAct) { SetStatus("Wait for the level to load (the vendor sets up 3 s after it starts)."); return; }
+            if (!m.DevCanAct) { SetStatus(Lang.T("Wait for the level to load (the vendor sets up 3 s after it starts).", "Attends le chargement du niveau (le vendeur s'installe 3 s après le début).")); return; }
 
             switch (_action)
             {
@@ -111,11 +126,11 @@ namespace BlackMarket
                 case 8: SetStatus(m.DevBuyPick()); break;
                 case 4:
                     m.DevForceTrap = !m.DevForceTrap;
-                    SetStatus(m.DevForceTrap ? "The next purchase comes with a surprise." : "Trap cancelled.");
+                    SetStatus(m.DevForceTrap ? Lang.T("The next purchase comes with a surprise.", "Le prochain achat sera accompagné d'une surprise.") : Lang.T("Trap cancelled.", "Piège annulé."));
                     break;
                 case 6:
-                    if (m.Visual != null) { m.Visual.Snicker(); SetStatus("Heh heh heh."); }
-                    else SetStatus("No vendor to snicker.");
+                    if (m.Visual != null) { m.Visual.Snicker(); SetStatus(Lang.T("Heh heh heh.", "Hé hé hé.")); }
+                    else SetStatus(Lang.T("No vendor to snicker.", "Pas de vendeur pour ricaner."));
                     break;
             }
         }
@@ -134,11 +149,11 @@ namespace BlackMarket
 
             var m = MarketManager.Instance;
             var lines = new List<(string text, GUIStyle style)>();
-            lines.Add(("BLACK MARKET  -  DEV MENU", _title));
+            lines.Add((Lang.T("BLACK MARKET  -  DEV MENU", "BLACK MARKET  -  MENU DEV"), _title));
 
             if (!MarketManager.IsHost())
             {
-                lines.Add(("<color=#FF9C8A>Host only: the vendor is run by the host.</color>", _text));
+                lines.Add((Lang.T("<color=#FF9C8A>Host only: the vendor is run by the host.</color>", "<color=#FF9C8A>Hôte seulement : le vendeur est géré par l'hôte.</color>"), _text));
             }
             else
             {
@@ -152,7 +167,7 @@ namespace BlackMarket
                 }
                 lines.Add(("", _text));
                 if (m != null && !m.DevCanAct)
-                    lines.Add(("<color=#FF9C8A>Not active right now (not in a level, or still setting up).</color>", _text));
+                    lines.Add((Lang.T("<color=#FF9C8A>Not active right now (not in a level, or still setting up).</color>", "<color=#FF9C8A>Inactif pour l'instant (hors niveau, ou installation en cours).</color>"), _text));
                 if (_statusTimer > 0f && !string.IsNullOrEmpty(_status))
                     lines.Add(($"<color=#7CFF8A>{_status}</color>", _text));
                 if (m != null)
@@ -160,7 +175,7 @@ namespace BlackMarket
                         lines.Add(($"<color=#BFD8FF>{l}</color>", _text));
             }
             lines.Add(("", _text));
-            lines.Add(($"<color=#9A9A9A>Up/Down: action   Enter: run   {ModConfig.DevMenuKey.Value}: close</color>", _text));
+            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: action   Enter: run   {ModConfig.DevMenuKey.Value}: close</color>", $"<color=#9A9A9A>Haut/Bas : action   Entrée : lancer   {ModConfig.DevMenuKey.Value} : fermer</color>"), _text));
 
             float s = Screen.height / 1080f;
             float lineH = _text.fontSize * 1.4f;

@@ -30,6 +30,10 @@ Each item can only be bought once per level. Bought items count as purchases: th
 
 Prices go from **50% to 180%** of the normal shop price, rolled again every level. There is no way to know if it is a good deal except knowing the shop prices yourself... or listening to what he says when you buy.
 
+## Language
+
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over. The vendor's lines are translated on each player's screen, so a French player and an English player can share a lobby.
+
 ## Configuration
 
 All settings live in `BepInEx/config/Sokenzane.BlackMarket.cfg`. With [REPOConfig](https://thunderstore.io/c/repo/p/REPOModding/REPOConfig/) installed you can change them from the in-game menu.
