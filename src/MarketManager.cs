@@ -837,18 +837,28 @@ namespace BlackMarket
 
         internal bool DevCanAct => IsHost() && InLevel() && _sessionStarted;
 
+        /// <summary>Dev: where the player is. Once dead, the floor under the ghost or spectator camera, because the avatar stays where it died.</summary>
+        internal static Vector3 Viewer(PlayerAvatar me)
+        {
+            if (!me.isDisabled && !me.deadSet || !Camera.main) return me.transform.position;
+            var eye = Camera.main.transform.position;
+            return Physics.Raycast(eye, Vector3.down, out var floor, 5f, LayerMask.GetMask("Default"), QueryTriggerInteraction.Ignore) ? floor.point : eye;
+        }
+
         internal string DevMoveToMe()
         {
             var me = PlayerAvatar.instance;
             if (me == null) return Lang.T("No local player.", "Pas de joueur local.");
             if (Stock.Count == 0) RollStock();
-            Vector3 fwd = me.transform.forward;
+            bool dead = (me.isDisabled || me.deadSet) && Camera.main;
+            Vector3 from = Viewer(me);
+            Vector3 fwd = dead ? Camera.main.transform.forward : me.transform.forward;
             fwd.y = 0f;
             if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
             fwd.Normalize();
-            Vector3 p = me.transform.position + fwd * 3.4f;
+            Vector3 p = from + fwd * 3.4f;
             p = VendorPlacement.SnapToFloor(p, out bool ok) ;
-            if (!ok) p = me.transform.position + fwd * 3.4f;
+            if (!ok) p = from + fwd * 3.4f;
             float yaw = Quaternion.LookRotation(-fwd).eulerAngles.y;
             SetPlace(p, yaw);
             return Lang.T("The vendor is now in front of you.", "Le vendeur est maintenant devant toi.");
@@ -859,7 +869,7 @@ namespace BlackMarket
             if (Stock.Count == 0) RollStock();
             if (!VendorPlacement.TryFindSpot(out var pos, out var yaw)) return Lang.T("No quiet corner found, try again.", "Aucun coin tranquille trouvé, réessaie.");
             SetPlace(pos, yaw);
-            float far = Vector3.Distance(pos, PlayerAvatar.instance != null ? PlayerAvatar.instance.transform.position : pos);
+            float far = Vector3.Distance(pos, PlayerAvatar.instance != null ? Viewer(PlayerAvatar.instance) : pos);
             return Lang.T($"New spot, {far:0} m from you.", $"Nouvel emplacement, à {far:0} m de toi.");
         }
 
@@ -897,7 +907,7 @@ namespace BlackMarket
         {
             if (!Active) { yield return Lang.T("Vendor: not on this level.", "Vendeur : absent de ce niveau."); yield break; }
             var me = PlayerAvatar.instance;
-            float dist = me != null ? Vector3.Distance(me.transform.position, Position) : -1f;
+            float dist = me != null ? Vector3.Distance(Viewer(me), Position) : -1f;
             yield return Lang.T($"Vendor at {Position.x:0},{Position.y:0},{Position.z:0}  ({dist:0} m)   deals: {DealsThisLevel}   credit: {Texts.Money(Credit)}", $"Vendeur en {Position.x:0},{Position.y:0},{Position.z:0}  ({dist:0} m)   ventes : {DealsThisLevel}   crédit : {Texts.Money(Credit)}");
             yield return TrayCounting
                 ? Lang.T($"Tray: {Texts.Money(TrayValue)} to credit, {TrayRemaining:0.0} s left", $"Plateau : {Texts.Money(TrayValue)} vers le crédit, encore {TrayRemaining:0.0} s")

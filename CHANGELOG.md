@@ -3,6 +3,11 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-22
+
+### Fixed
+- Test menu: when you are dead, the vendor now moves in front of your ghost or camera instead of next to your body.
+
 ## [1.7.1] - 2026-12-22
 
 ### Added
