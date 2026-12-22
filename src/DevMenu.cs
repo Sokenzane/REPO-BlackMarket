@@ -53,11 +53,6 @@ namespace BlackMarket
         private Key _key = Key.F7;
         private string _keyRaw;
 
-        private GUIStyle _text;
-        private GUIStyle _title;
-        private Texture2D _bg;
-        private int _builtFor = -1;
-
         private void Awake() => Instance = this;
 
         private void Update()
@@ -108,6 +103,7 @@ namespace BlackMarket
             var m = MarketManager.Instance;
             if (m == null) return;
             if (!MarketManager.IsHost()) { SetStatus(Lang.T("Only the host can use the dev menu.", "Seul l'hôte peut utiliser le menu dev.")); return; }
+            DevPanel.Remember("Black Market", Actions[_action]);
             if (_action == 5)
             {
                 VendorVisual.DebugBeacon = !VendorVisual.DebugBeacon;
@@ -141,72 +137,26 @@ namespace BlackMarket
             _statusTimer = 6f;
         }
 
+        private static readonly Color Accent = new Color(1f, .71f, .28f);
+
         private void OnGUI()
         {
-            if (!_open || !ModConfig.DevMenuEnabled.Value) return;
-            if (Event.current.type != EventType.Repaint) return;
-            BuildStyles();
+            if (!_open || !ModConfig.DevMenuEnabled.Value || Event.current.type != EventType.Repaint) return;
 
             var m = MarketManager.Instance;
-            var lines = new List<(string text, GUIStyle style)>();
-            lines.Add((Lang.T("BLACK MARKET  -  DEV MENU", "BLACK MARKET  -  MENU DEV"), _title));
-
-            if (!MarketManager.IsHost())
-            {
-                lines.Add((Lang.T("<color=#FF9C8A>Host only: the vendor is run by the host.</color>", "<color=#FF9C8A>Hôte seulement : le vendeur est géré par l'hôte.</color>"), _text));
-            }
-            else
-            {
+            bool host = MarketManager.IsHost();
+            var rows = new List<DevPanel.Row>();
+            if (host)
                 for (int i = 0; i < Actions.Length; i++)
-                {
-                    bool sel = i == _action;
-                    string label = Actions[i];
-                    if (i == 4 && m != null) label += m.DevForceTrap ? "  [ON]" : "  [off]";
-                    if (i == 5) label += VendorVisual.DebugBeacon ? "  [ON]" : "  [off]";
-                    lines.Add((sel ? $"<color=#FFB547>> {label}</color>" : $"   {label}", _text));
-                }
-                lines.Add(("", _text));
-                if (m != null && !m.DevCanAct)
-                    lines.Add((Lang.T("<color=#FF9C8A>Not active right now (not in a level, or still setting up).</color>", "<color=#FF9C8A>Inactif pour l'instant (hors niveau, ou installation en cours).</color>"), _text));
-                if (_statusTimer > 0f && !string.IsNullOrEmpty(_status))
-                    lines.Add(($"<color=#7CFF8A>{_status}</color>", _text));
-                if (m != null)
-                    foreach (var l in m.DevDebugLines())
-                        lines.Add(($"<color=#BFD8FF>{l}</color>", _text));
-            }
-            lines.Add(("", _text));
-            lines.Add((Lang.T($"<color=#9A9A9A>Up/Down: action   Enter: run   {ModConfig.DevMenuKey.Value}: close</color>", $"<color=#9A9A9A>Haut/Bas : action   Entrée : lancer   {ModConfig.DevMenuKey.Value} : fermer</color>"), _text));
+                    rows.Add(i == 4 ? DevPanel.Row.Toggle(Actions[i], m != null && m.DevForceTrap)
+                        : i == 5 ? DevPanel.Row.Toggle(Actions[i], VendorVisual.DebugBeacon) : Actions[i]);
 
-            float s = Screen.height / 1080f;
-            float lineH = _text.fontSize * 1.4f;
-            float width = 680f * s;
-            float height = 20f * s + lines.Count * lineH + 8f * s;
-            var rect = new Rect(20f * s, Screen.height * 0.18f, width, height);
-            GUI.DrawTexture(rect, _bg);
-
-            float y = rect.y + 10f * s;
-            foreach (var (text, style) in lines)
-            {
-                GUI.Label(new Rect(rect.x + 12f * s, y, width - 24f * s, lineH * 1.2f), text, style);
-                y += lineH;
-            }
-        }
-
-        private void BuildStyles()
-        {
-            if (_text != null && _builtFor == Screen.height) return;
-            _builtFor = Screen.height;
-            float s = Screen.height / 1080f;
-            _text = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(15 * s), richText = true, wordWrap = false, clipping = TextClipping.Clip };
-            _text.normal.textColor = Color.white;
-            _title = new GUIStyle(_text) { fontSize = Mathf.RoundToInt(18 * s), fontStyle = FontStyle.Bold };
-            _title.normal.textColor = new Color(1f, 0.71f, 0.28f);
-            if (_bg == null)
-            {
-                _bg = new Texture2D(1, 1) { hideFlags = HideFlags.HideAndDontSave };
-                _bg.SetPixel(0, 0, new Color(0.06f, 0.04f, 0.03f, 0.85f));
-                _bg.Apply();
-            }
+            string warning = !host ? Lang.T("Host only: the vendor is run by the host.", "Hôte seulement : le vendeur est géré par l'hôte.")
+                : m != null && !m.DevCanAct ? Lang.T("Not active right now (not in a level, or still setting up).", "Inactif pour l'instant (hors niveau, ou installation en cours).") : null;
+            string key = ModConfig.DevMenuKey.Value;
+            DevPanel.Draw("Black Market", Accent, null, rows, _action, warning, _statusTimer > 0f ? _status : null,
+                host && m != null ? m.DevDebugLines() : null,
+                Lang.T($"Up/Down: choose   Enter: run   {key}: close", $"Haut/Bas : choisir   Entrée : lancer   {key} : fermer"));
         }
     }
 }

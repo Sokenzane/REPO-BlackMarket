@@ -3,6 +3,14 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-22
+
+### Added
+- The test menu lists the last commands used, across all the Sokenzane test menus.
+
+### Changed
+- The test menu has the same look as the other Sokenzane mods: same place, same layout, only the accent colour changes. Values and ON / OFF states line up on the right, and the panel scales with the screen height.
+
 ## [1.7.0] - 2026-12-21
 
 ### Added
