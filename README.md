@@ -13,7 +13,7 @@ Works in solo and multiplayer. **Only the host needs the mod** to run him: deals
 ## How it works
 
 1. **Find him.** He hides in a different spot every level, in the far half of the map. Look for two amber eyes in the dark.
-2. **Pay first.** Leave a valuable on his round **brass tray** for 3 seconds. Its value becomes **team credit** for this level.
+2. **Pay first.** Leave a valuable on his round **brass tray** for 3 seconds. Its value becomes **team credit** for this level. What sits in a C.A.R.T. is safe.
 3. **Buy.** Look at an item on his trunk and press **Interact** (E by default) to pick it, then **Interact** again to buy it.
 4. **Watch out.** About one purchase in ten comes with a lit grenade. Run.
 
@@ -22,7 +22,7 @@ Prices go from **50% to 180%** of the shop price. Leftover credit is lost when t
 <details>
 <summary>The full guide: stock, credit, prices and traps</summary>
 
-1. **Find him.** He sets up in a different spot every level, in the far half of the map, backed against a wall. Look for two amber eyes in the dark. His lantern only sputters alight when you come within a few metres, and he snickers.
+1. **Find him.** He sets up in a different spot every level, usually in the far half of the map, in a corner or a recess away from the main routes. Look for two amber eyes in the dark. His lantern only sputters alight when you come within a few metres, and he snickers.
 2. **Check his stock.** His trunk shows the real items in a row on red velvet, each with a paper price tag. Stand near him and a panel lists them too. One item per category, picked from the game's shop:
 
    | Slot | Examples |
@@ -32,7 +32,7 @@ Prices go from **50% to 180%** of the shop price. Leftover credit is lost when t
    | Drone | any drone |
    | Weapon | a melee weapon, a gun or a launcher |
 
-3. **Pay first.** Put one or more valuables down on the round **brass tray** in front of his trunk and let go. The tray lamps light up one by one and the gauge on his trunk ticks: **3 seconds**, then he takes it and its value goes to the **team credit** for this level. Changed your mind? Pick the valuable up before the end. Anyone can add to the credit, and everyone can spend it.
+3. **Pay first.** Put one or more valuables down on the round **brass tray** in front of his trunk and let go. The tray lamps light up one by one and the gauge on his trunk ticks: **3 seconds**, then he takes it and its value goes to the **team credit** for this level. Changed your mind? Pick the valuable up before the end. He never takes what is in a C.A.R.T., even parked right on his tray: valuables have to be placed by hand. Anyone can add to the credit, and everyone can spend it.
 4. **Buy.** Look at an item on his trunk and press **Interact** (E by default) to pick it: a teal ring spins under it and his bony finger points at it. Press **Interact** again to buy it. If the credit covers the price, the item appears on his tray and the price comes off the credit. If not, he tells you how much you have and sneers. Leftover credit is lost when the level ends, so spend it.
 5. **Watch out.** About one purchase in ten comes with a **surprise**: a lit explosive grenade lands next to your goods. You have a few seconds. Run.
 

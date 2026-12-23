@@ -52,9 +52,12 @@ When installing by hand into an r2modman profile, also add an entry to the profi
 - **Layout.** `Model/Layout`: vendor at the origin facing +Z, trunk centre z 0.7 (top 0.62 m), tray z 1.5 (radius 0.46),
   lantern hook on a pole at the trunk's front-left corner. Slots = goods categories: four in a row on the trunk (the weapon lies flat along the depth), "Other" flat inside the lid (`Layout.LidSlot`).
 - **Spot.** `SemiFunc.LevelPointsGetAll()` minus truck/extraction rooms and points within 8 m of an extraction point, sorted by
-  distance to `LevelGenerator.LevelPathTruck`; the far half is tried first in random order. At a point: floor raycast, 16 horizontal
-  rays to find the nearest wall, the vendor stands 0.5 m from it facing out; capsule check for his body, floor and clearance check for
-  the trunk and the tray (floor under 4 points, box checks, line of sight to the tray). Raycasts use the `Default` layer only.
+  distance to `LevelGenerator.LevelPathTruck`. From every point, 16 rays (1.2 m high, 7 m) find the walls; along each wall, a ray
+  both ways finds the side wall, which gives a corner candidate. Each candidate needs a solid wall behind his whole width and room
+  for his body, the trunk and the tray. Tiers: 0 and 1 = corner (wall at his side too), away from the routes (segments between
+  connected level points), the open module passages, hinged doors and props, and reachable on the NavMesh; 2 = plain wall away
+  from the routes; 3 = plain wall, last resort. Never in the open. Order: far corners, any corner, then walls. Within a group, a
+  random pick among the better half by score (how enclosed, how far from the routes). The log says which tier was used.
 - **Stock.** From `StatsManager.itemDictionary`: not disabled, physical, valid prefab, no secret-shop item, `minPlayerCount` met.
   `itemType` -> slot: grenade; healthPack; drone; melee/gun/launcher; orb/tracker/mine/tool (optional "Other"). Upgrades, crystals,
   carts and vehicles are never sold. Shop price = the game's formula (`ItemAttributes.GetValue`: random in the item's value range x
@@ -62,7 +65,8 @@ When installing by hand into an r2modman profile, also add an entry to the profi
 - **Pick.** Every machine with the mod: camera ray vs each slot's aim point (distance to the ray < 0.12 m, 0.15 m for the
   weapon, within `PickReach`, no `Default` wall in between). `InputKey.Interact` while not grabbing toggles the pick.
   Host: `_picks[actor]`; client: event 160 `"BKS"` (level id, slot) to the master client.
-- **Offer.** Every 0.2 s the host looks at `ValuableDirector.valuableList`. Holders are tracked per valuable
+- **Offer.** Every 0.2 s the host looks at `ValuableDirector.valuableList`. Anything in a cart is skipped (`inCart` /
+  `currentCart`, plus the basket's own box because the game's flag drops when the load falls asleep), and stays skipped until a player grabs it again. Holders are tracked per valuable
   (`playerGrabbing` -> PhotonView owner actor; `lastPlayerGrabbing` clears itself after 3 s so it is not used).
   A valuable on the tray (centre of mass within radius + 0.1 m), not held, still for `SettleSeconds`, touched by a player:
   the target is resolved (holder's pick if it pays for it, else refused; no pick: most expensive it pays for) and a

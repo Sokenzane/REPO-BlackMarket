@@ -3,6 +3,14 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.3] - 2026-12-23
+
+### Fixed
+- The vendor no longer takes valuables that are in a C.A.R.T. parked at his tray, or that fall out of it. Only a valuable placed on the tray by hand counts.
+
+### Changed
+- The vendor now looks for corners and recesses, with a wall behind him and one at his side, away from the usual routes, passages between rooms and doors. If a level has no such corner, he stands against a wall, never in the open.
+
 ## [1.7.2] - 2026-12-22
 
 ### Fixed
