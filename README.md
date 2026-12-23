@@ -12,6 +12,16 @@ Works in solo and multiplayer. **Only the host needs the mod** to run him: deals
 
 ## How it works
 
+1. **Find him.** He hides in a different spot every level, in the far half of the map. Look for two amber eyes in the dark.
+2. **Pay first.** Leave a valuable on his round **brass tray** for 3 seconds. Its value becomes **team credit** for this level.
+3. **Buy.** Look at an item on his trunk and press **Interact** (E by default) to pick it, then **Interact** again to buy it.
+4. **Watch out.** About one purchase in ten comes with a lit grenade. Run.
+
+Prices go from **50% to 180%** of the shop price. Leftover credit is lost when the level ends.
+
+<details>
+<summary>The full guide: stock, credit, prices and traps</summary>
+
 1. **Find him.** He sets up in a different spot every level, in the far half of the map, backed against a wall. Look for two amber eyes in the dark. His lantern only sputters alight when you come within a few metres, and he snickers.
 2. **Check his stock.** His trunk shows the real items in a row on red velvet, each with a paper price tag. Stand near him and a panel lists them too. One item per category, picked from the game's shop:
 
@@ -30,15 +40,34 @@ Each item can only be bought once per level. Bought items count as purchases: th
 
 Prices go from **50% to 180%** of the normal shop price, rolled again every level. There is no way to know if it is a good deal except knowing the shop prices yourself... or listening to what he says when you buy.
 
-## Language
+</details>
 
-The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over. The vendor's lines are translated on each player's screen, so a French player and an English player can share a lobby.
+## Multiplayer
+
+Only the host's mod decides anything. Players without the mod can pay but do not see the vendor and cannot buy.
+
+<details>
+<summary>Who sees and does what</summary>
+
+- Only the host's mod decides anything: where he stands, his stock, his prices, the credit, the purchases and the traps.
+- A player **without** the mod does not see the vendor (he is drawn by the mod), but can still pay: their valuable vanishes after a few seconds and adds to the team credit. They cannot buy: a teammate with the mod (the host at least) spends the credit for the team. The vendor has no collision, so nothing behaves differently for them.
+- A player **with** the mod sees the vendor, his stock, the credit, the countdown and his lines, hears him, and can pick and buy items (the purchase is checked by the host). This needs version 1.5.0 or later on both sides.
+- Everyone with the mod should use the same version: 1.2.0 changed the sync message, older versions do not see the 1.2.0 vendor.
+
+</details>
+
+## Installation
+
+Use a mod manager (r2modman, Thunderstore Mod Manager): it also installs BepInEx. By hand, copy `BlackMarket.dll` into `BepInEx/plugins/`.
 
 ## Configuration
 
 All settings live in `BepInEx/config/Sokenzane.BlackMarket.cfg`. With [REPOConfig](https://thunderstore.io/c/repo/p/REPOModding/REPOConfig/) installed you can change them from the in-game menu.
 
 Rules are read **from the host**. Vendor look and sound settings are personal.
+
+<details>
+<summary>All settings</summary>
 
 | Section | Setting | Default | What it does |
 |---|---|---|---|
@@ -63,24 +92,21 @@ Rules are read **from the host**. Vendor look and sound settings are personal.
 
 Keys are picked from a list (F1-F12, Insert, Home, numpad...), so REPOConfig shows them as a selector.
 
-## Multiplayer notes
+</details>
 
-- Only the host's mod decides anything: where he stands, his stock, his prices, the credit, the purchases and the traps.
-- A player **without** the mod does not see the vendor (he is drawn by the mod), but can still pay: their valuable vanishes after a few seconds and adds to the team credit. They cannot buy: a teammate with the mod (the host at least) spends the credit for the team. The vendor has no collision, so nothing behaves differently for them.
-- A player **with** the mod sees the vendor, his stock, the credit, the countdown and his lines, hears him, and can pick and buy items (the purchase is checked by the host). This needs version 1.5.0 or later on both sides.
-- Everyone with the mod should use the same version: 1.2.0 changed the sync message, older versions do not see the 1.2.0 vendor.
+<details>
+<summary>Language: English and French</summary>
 
-## Compatibility
+The mod's texts come in English and French. Set `Language` in the "1. General" section of the config (or in REPOConfig): `Auto`, the default, follows the game's own language setting; `English` and `French` force one. It only changes your screen, so each player can pick their own, and it applies right away. In French, the option names in REPOConfig and the descriptions in the config file (what r2modman shows) are translated too; the keys in the file stay the same, so your settings carry over. The vendor's lines are translated on each player's screen, so a French player and an English player can share a lobby.
 
-- Works alongside **Taxman Contracts** and **Cursed Valuables** (a cursed valuable is worth more, so it buys more). No Harmony patch, so it does not conflict with other mods' patches.
-- Items added to the shop by other mods (through REPOLib) can show up on his trunk if their type fits a slot.
-- Uses Photon event code 160 to show the vendor to modded clients.
+</details>
 
-## Developer menu
+<details>
+<summary>Developer menu (off by default)</summary>
 
 Set `DevMenuEnabled = true`, then press **F7** in a level (host only; key configurable with `DevMenuKey`). Works with the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/): press **F9** to list the dev menus of every installed Sokenzane mod and switch between them.
 
- Up/Down to pick, Enter to run:
+Up/Down to pick, Enter to run:
 
 - Bring the vendor in front of me
 - Move the vendor to another corner
@@ -93,6 +119,19 @@ Set `DevMenuEnabled = true`, then press **F7** in a level (host only; key config
 - Buy my picked item now
 
 It also lists his stock with the real shop price of each item.
+
+</details>
+
+## Compatibility
+
+<details>
+<summary>Other mods and network event</summary>
+
+- Works alongside **Taxman Contracts** and **Cursed Valuables** (a cursed valuable is worth more, so it buys more). No Harmony patch, so it does not conflict with other mods' patches.
+- Items added to the shop by other mods (through REPOLib) can show up on his trunk if their type fits a slot.
+- Uses Photon event code 160 to show the vendor to modded clients.
+
+</details>
 
 ## AI disclosure
 
