@@ -61,6 +61,9 @@ namespace BlackMarket
         private readonly Dictionary<int, float> _restTimers = new Dictionary<int, float>();
         private readonly HashSet<int> _refused = new HashSet<int>();
         private readonly HashSet<int> _touched = new HashSet<int>();
+        private readonly HashSet<int> _fromCart = new HashSet<int>();   // was in a cart since a player last let go of it
+        private readonly List<PhysGrabCart> _carts = new List<PhysGrabCart>();
+        private float _cartListAge = 99f;
         private readonly Dictionary<int, int> _holder = new Dictionary<int, int>();   // valuable -> actor who last held it
         private readonly Dictionary<int, int> _picks = new Dictionary<int, int>();    // actor -> picked slot (debug only)
         private float _buySentAt = -10f;
@@ -235,6 +238,9 @@ namespace BlackMarket
             _restTimers.Clear();
             _refused.Clear();
             _touched.Clear();
+            _fromCart.Clear();
+            _carts.Clear();
+            _cartListAge = 99f;
             _holder.Clear();
             _picks.Clear();
             ClearPending();
@@ -486,8 +492,35 @@ namespace BlackMarket
             return flat.magnitude <= VendorLayout.TrayRadius + 0.1f && dy > -0.3f && dy < 1.6f;
         }
 
+        /// <summary>Riding in a C.A.R.T. (any size) or another container the game treats like one.</summary>
+        private bool InCart(PhysGrabObject pgo)
+        {
+            if (pgo.impactDetector != null && (pgo.impactDetector.inCart || pgo.impactDetector.currentCart != null)) return true;
+            // The game's flag drops when the load falls asleep, so the basket itself is checked too, with some height
+            // for what is piled above the rim.
+            Vector3 c = pgo.rb != null ? pgo.rb.worldCenterOfMass : pgo.transform.position;
+            foreach (var cart in _carts)
+            {
+                if (cart == null || !cart.isActiveAndEnabled || cart.inCart == null) continue;
+                Vector3 half = cart.inCart.lossyScale * 0.5f;
+                Vector3 p = Quaternion.Inverse(cart.inCart.rotation) * (c - cart.inCart.position);
+                if (Mathf.Abs(p.x) <= half.x + 0.1f && Mathf.Abs(p.z) <= half.z + 0.1f && p.y >= -half.y - 0.2f && p.y <= half.y + 0.8f) return true;
+            }
+            return false;
+        }
+
+        private void RefreshCarts(float dt)
+        {
+            _cartListAge += dt;
+            if (_cartListAge < 2f) return;
+            _cartListAge = 0f;
+            _carts.Clear();
+            _carts.AddRange(FindObjectsByType<PhysGrabCart>(FindObjectsSortMode.None));
+        }
+
         private void ScanOffers(float dt)
         {
+            RefreshCarts(dt);
             Vector3 tray = TrayPosition;
             var seen = new HashSet<int>();
             bool pendingSeen = false;
@@ -501,11 +534,15 @@ namespace BlackMarket
                 if (pgo.playerGrabbing.Count > 0)
                 {
                     _refused.Remove(id); // picked up again: he will look at it again
+                    _fromCart.Remove(id);
                     _touched.Add(id);
                     var g = pgo.playerGrabbing[pgo.playerGrabbing.Count - 1];
                     if (g != null && g.playerAvatar != null) _holder[id] = ActorOf(g.playerAvatar);
                     continue; // held: never traded (and a pending deal on it is cancelled below)
                 }
+                // A cart parked at his stall is not an offer, nor is what falls out of it: only what a player puts on the tray by hand.
+                if (InCart(pgo)) _fromCart.Add(id);
+                if (_fromCart.Contains(id)) continue;
                 if (_refused.Contains(id)) continue;
                 if (!_touched.Contains(id) && pgo.lastPlayerGrabbing == null) continue; // only what a player brought
                 if (!OnTray(pgo, v, tray)) continue;
@@ -567,7 +604,7 @@ namespace BlackMarket
             var v = _pending;
             ClearPending();
             if (v == null || v.physGrabObject == null || v.physGrabObject.dead) return;
-            if (v.physGrabObject.playerGrabbing.Count > 0) { Say(Texts.Pick(Texts.ChangedMind), false); return; }
+            if (v.physGrabObject.playerGrabbing.Count > 0 || InCart(v.physGrabObject)) { Say(Texts.Pick(Texts.ChangedMind), false); return; }
             Deposit(v, false); // value read again: it may have been dented during the countdown
         }
 
