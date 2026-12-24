@@ -3,6 +3,14 @@
 All notable changes to this mod are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the mod uses [Semantic Versioning](https://semver.org/).
 
+## [1.7.4] - 2026-12-24
+
+### Changed
+- New on-screen texts: the game's own font, no more boxes, and your real key in yellow.
+- The stock list sits on the right without a background. The item you picked is yellow and your credit pops when it changes.
+- Aiming at an item says what the key does, the price, and how much credit is missing.
+- The tray countdown is a thin bar near the crosshair.
+
 ## [1.7.3] - 2026-12-23
 
 ### Fixed
