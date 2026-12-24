@@ -23,7 +23,7 @@ Prices go from **50% to 180%** of the shop price. Leftover credit is lost when t
 <summary>The full guide: stock, credit, prices and traps</summary>
 
 1. **Find him.** He sets up in a different spot every level, usually in the far half of the map, in a corner or a recess away from the main routes. Look for two amber eyes in the dark. His lantern only sputters alight when you come within a few metres, and he snickers.
-2. **Check his stock.** His trunk shows the real items in a row on red velvet, each with a paper price tag. Stand near him and a panel lists them too. One item per category, picked from the game's shop:
+2. **Check his stock.** His trunk shows the real items in a row on red velvet, each with a paper price tag. Stand near him and a list on the right shows them too. One item per category, picked from the game's shop:
 
    | Slot | Examples |
    |---|---|
@@ -84,7 +84,7 @@ Rules are read **from the host**. Vendor look and sound settings are personal.
 | Vendor | `LanternReach`, `LanternBrightness` | `6`, `1.3` | His lantern. |
 | Vendor | `LanternWakeDistance` | `6` | His lantern lights up only when you are this close (metres). From farther away, only his eyes glow. |
 | Vendor | `SnickerEnabled`, `SnickerVolume`, `SnickerDistance` | `true`, `0.8`, `7` | His snicker. |
-| Vendor | `ShowStockPanel` | `true` | The stock panel near him. |
+| Vendor | `ShowStockPanel` | `true` | The stock list on the right of the screen near him. |
 | Vendor | `ShowRealItems` | `true` | Real item models on his trunk. Off: simple stand-ins. |
 | Vendor | `SculptedModel` | `true` | Detailed sculpted vendor. Off: the older, simpler model. |
 | Vendor | `PickReach` | `3` | How far you can be from an item to pick it. |
