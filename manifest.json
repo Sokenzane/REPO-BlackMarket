@@ -1,8 +1,8 @@
 {
   "name": "BlackMarket",
-  "version_number": "1.7.4",
+  "version_number": "1.7.5",
   "website_url": "https://github.com/Sokenzane/REPO-BlackMarket",
-  "description": "A shady hooded merchant hides in a dark corner of every level. Pay valuables into a team credit on his tray, then pick and buy items on the spot. Random prices, sometimes a surprise. Only the host needs it.",
+  "description": "Adds a hooded merchant hiding in every level. Pay him in stolen loot, leave with a shop item, and hope he didn't rip you off. Only the host needs the mod.",
   "dependencies": [
     "BepInEx-BepInExPack-5.4.2100"
   ]
