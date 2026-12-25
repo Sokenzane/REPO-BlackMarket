@@ -42,6 +42,6 @@ namespace BlackMarket
     {
         public const string Guid = "Sokenzane.BlackMarket";
         public const string Name = "Black Market";
-        public const string Version = "1.7.4";
+        public const string Version = "1.7.6";
     }
 }
