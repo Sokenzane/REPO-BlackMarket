@@ -4,9 +4,11 @@
 
 # Black Market
 
-Somewhere on the map, in a dark corner far from the truck, someone is waiting. A hunched merchant in a patched, pointed hood, a sack on his back, two amber eyes in the dark where a face should be. A lantern swings from a crooked pole over his open trunk, full of things that "fell off a truck". He rubs his long fingers together when you come close.
+**Adds a hooded merchant hiding in every level. Pay him in stolen loot, leave with a shop item, and hope he didn't rip you off.**
 
-**Pay him in valuables, walk away with a shop item.** Right there, in the middle of the level, no need to wait for the shop. But his prices are his own: sometimes a real bargain, sometimes a scam. And now and then, he slips you a little extra you did not ask for.
+Look in the dark corners far from the truck. He is hunched under a patched, pointed hood, with a sack on his back and two amber eyes where a face should be. A lantern swings from a crooked pole over his open trunk, full of things that "fell off a truck". He rubs his long fingers together when you come close.
+
+You buy right there, in the middle of the level, no need to wait for the shop. His prices are his own: sometimes a real bargain, sometimes a scam. And now and then, he slips you a little extra you did not ask for.
 
 Works in solo and multiplayer. **Only the host needs the mod** to run him: deals go through the game's own networking. Players who also install it can see the vendor, his prices and the team's credit, and **choose and buy items**.
 
