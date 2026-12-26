@@ -106,7 +106,7 @@ The mod's texts come in English and French. Set `Language` in the "1. General" s
 <details>
 <summary>Developer menu (off by default)</summary>
 
-Set `DevMenuEnabled = true`, then press **F7** in a level (host only; key configurable with `DevMenuKey`). Works with the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/): press **F9** to list the dev menus of every installed Sokenzane mod and switch between them.
+Set `DevMenuEnabled = true`, then press **F7** in a level (host only; key configurable with `DevMenuKey`). With the optional [Sokenzane Mods Dev Menu](https://thunderstore.io/c/repo/p/Sokenzane/Sokenzane_Mods_Dev_Menu/) 1.8.0 or later, the same commands are in its **F9** menu, next to those of the other Sokenzane mods.
 
 Up/Down to pick, Enter to run:
 

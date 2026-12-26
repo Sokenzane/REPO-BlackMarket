@@ -93,6 +93,7 @@ namespace BlackMarket
                 .ToList();
             if (usable.Count == 0) return false;
 
+            Doors.Find();
             var routes = FindRoutes(points);
             var spots = new List<Spot>();
             int farCount = Mathf.Max(1, usable.Count / 2);
@@ -180,6 +181,9 @@ namespace BlackMarket
             }
             if (extractions.Any(e => Vector3.Distance(e, candidate) < 6f)) return;
             if (!HasRoom(candidate, yaw)) return;
+            // From his back to the far side of his trunk, lantern included.
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            if (Doors.Hit(candidate + turn * new Vector3(-0.1f, 0f, 0.3f), turn, new Vector3(0.7f, 1f, 0.6f))) return;
 
             Vector3 right = Vector3.Cross(Vector3.up, facing);
             Vector3 chest = candidate + Vector3.up * EyeHeight;

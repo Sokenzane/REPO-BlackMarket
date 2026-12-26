@@ -9,7 +9,7 @@ namespace BlackMarket
     /// Keyboard-driven test menu (arrows + Enter), so it never fights the game for the mouse.
     /// Disabled unless DevMenuEnabled is set; actions only run on the host.
     /// </summary>
-    internal sealed class DevMenu : MonoBehaviour
+    internal sealed partial class DevMenu : MonoBehaviour
     {
         private static string[] Actions => Lang.French ? ActionsFr : ActionsEn;
 
@@ -60,7 +60,7 @@ namespace BlackMarket
             if (!ModConfig.DevMenuEnabled.Value)
             {
                 _open = false;
-                if (VendorVisual.DebugBeacon) VendorVisual.DebugBeacon = false;
+                if (VendorVisual.DebugBeacon && !DevCommand.HubInstalled) VendorVisual.DebugBeacon = false;
                 return;
             }
 
@@ -81,7 +81,11 @@ namespace BlackMarket
 
                 if (kb.upArrowKey.wasPressedThisFrame) _action = (_action + Actions.Length - 1) % Actions.Length;
                 if (kb.downArrowKey.wasPressedThisFrame) _action = (_action + 1) % Actions.Length;
-                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Run();
+                if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)
+                {
+                    if (MarketManager.IsHost()) DevPanel.Remember("Black Market", Actions[_action]);
+                    Run();
+                }
             }
             catch (Exception e)
             {
@@ -103,7 +107,6 @@ namespace BlackMarket
             var m = MarketManager.Instance;
             if (m == null) return;
             if (!MarketManager.IsHost()) { SetStatus(Lang.T("Only the host can use the dev menu.", "Seul l'hôte peut utiliser le menu dev.")); return; }
-            DevPanel.Remember("Black Market", Actions[_action]);
             if (_action == 5)
             {
                 VendorVisual.DebugBeacon = !VendorVisual.DebugBeacon;
@@ -137,7 +140,7 @@ namespace BlackMarket
             _statusTimer = 6f;
         }
 
-        private static readonly Color Accent = new Color(1f, .71f, .28f);
+        internal static readonly Color Accent = new Color(1f, .71f, .28f);
 
         private void OnGUI()
         {

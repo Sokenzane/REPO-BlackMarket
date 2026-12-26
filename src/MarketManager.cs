@@ -433,7 +433,7 @@ namespace BlackMarket
             int aimed = _visual.AimedSlot;
             if (aimed < 0) return;
             if (PhysGrabber.instance != null && PhysGrabber.instance.grabbed) return; // E is for the item in your hands
-            if (DevMenu.Instance != null && DevMenu.Instance.IsOpen) return;
+            if (DevCommand.MenuOpen) return;
             if (!SemiFunc.InputDown(InputKey.Interact)) return;
             if (aimed == LocalPick) RequestBuy(aimed);
             else SetLocalPick(aimed, true);
